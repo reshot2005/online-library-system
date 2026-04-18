@@ -7,21 +7,20 @@ import BookDetails from './pages/BookDetails';
 import AddBook from './pages/AddBook';
 import NotFound from './pages/NotFound';
 
-// Layout wrapper for header logic
-const LayoutWrapper = ({ children }) => {
-  const loc = useLocation();
+// Layout component to handle header visibility
+const LayoutPortal = ({ children }) => {
+  const location = useLocation();
   
-  // paths handle kar rahe hai for 404 requirement
-  const headerPaths = ['/', '/books', '/add-book'];
-  const isDetail = loc.pathname.startsWith('/book/');
-  const isBrowse = loc.pathname.startsWith('/books/');
+  // valid paths check for 404 requirement
+  const baseRoutes = ['/', '/books', '/add-book'];
+  const isDynamicMatch = location.pathname.startsWith('/book/') || location.pathname.startsWith('/books/');
   
-  // agar undefined route hai to header mat dikhao
-  const showHeader = headerPaths.includes(loc.pathname) || isDetail || isBrowse;
+  // show header only on valid routes
+  const headerVisible = baseRoutes.includes(location.pathname) || isDynamicMatch;
 
   return (
     <>
-      {showHeader && <Header />}
+      {headerVisible && <Header />}
       <main>
         {children}
       </main>
@@ -32,17 +31,17 @@ const LayoutWrapper = ({ children }) => {
 function App() {
   return (
     <Router>
-      <LayoutWrapper>
+      <LayoutPortal>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/books" element={<BrowseBooks />} />
           <Route path="/books/:category" element={<BrowseBooks />} />
           <Route path="/book/:id" element={<BookDetails />} />
           <Route path="/add-book" element={<AddBook />} />
-          {/* generic path for all errors */}
+          {/* fallback for 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </LayoutWrapper>
+      </LayoutPortal>
     </Router>
   );
 }

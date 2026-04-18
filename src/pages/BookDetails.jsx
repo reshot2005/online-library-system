@@ -4,17 +4,17 @@ import { useSelector } from 'react-redux';
 import { Star, ArrowLeft } from 'lucide-react';
 
 const BookDetails = () => {
-    // Dynamic route se ID nikaali
+    // get book id from params
     const { id } = useParams();
-    const books = useSelector((state) => state.books.items);
+    const books = useSelector((state) => state.books.booksList);
     
-    // Book details find karna
+    // find matching book
     const book = books.find(b => b.id.toString() === id);
 
     if (!book) {
         return <div className="container" style={{ padding: '40px', textAlign: 'center' }}>
-            <h2>Book nahi mili bhai!</h2>
-            <Link to="/books">Back to Library</Link>
+            <h2>Book details not found!</h2>
+            <Link to="/books">Return to Library</Link>
         </div>;
     }
 
@@ -42,7 +42,7 @@ const BookDetails = () => {
                     </div>
 
                     <div style={{ marginTop: '20px' }}>
-                        <h4>Description</h4>
+                        <h4>Book Overview</h4>
                         <p style={{ marginTop: '10px', fontSize: '1.1rem', color: '#334155' }}>
                             {book.description}
                         </p>

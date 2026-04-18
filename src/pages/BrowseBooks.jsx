@@ -5,24 +5,24 @@ import BookCard from '../components/BookCard';
 import { Search } from 'lucide-react';
 
 const BrowseBooks = () => {
-    // URL se category le rahe hai
+    // get category from url
     const { category } = useParams();
-    // Redux se list mangwayi
-    const list = useSelector((state) => state.books.booksList);
+    // get books from store
+    const books = useSelector((state) => state.books.booksList);
     
     const [search, setSearch] = useState('');
 
-    // Filtering logic thoda simple rakha hai
-    let results = list;
+    // base result list
+    let displayList = books;
 
-    // agar category select ki hai to filter karo
+    // apply category filter if present
     if (category) {
-        results = results.filter(b => b.category.toLowerCase() === category.toLowerCase());
+        displayList = displayList.filter(b => b.category.toLowerCase() === category.toLowerCase());
     }
 
-    // search bar filter logic
+    // apply search filter
     if (search) {
-        results = results.filter(item => {
+        displayList = displayList.filter(item => {
             return item.title.toLowerCase().includes(search.toLowerCase()) || 
                    item.author.toLowerCase().includes(search.toLowerCase());
         });
@@ -31,30 +31,30 @@ const BrowseBooks = () => {
     return (
         <div className="container" style={{ minHeight: '80vh', padding: '40px 0' }}>
             <h2 style={{ textAlign: 'center', marginBottom: '30px' }}>
-                {category ? `Category: ${category}` : 'Explore All Books'}
+                {category ? `Category: ${category}` : 'Browse All Books'}
             </h2>
 
-            {/* Search inputs */}
+            {/* Input for searching */}
             <div className="search-bar">
                 <input 
                     type="text" 
                     className="search-input"
-                    placeholder="Search by title/author..."
+                    placeholder="Search by title or author name..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
                 <Search size={20} style={{ position: 'absolute', right: '20px', top: '15px', color: '#94a3b8' }} />
             </div>
 
-            {/* Books display grid */}
+            {/* Grid for books */}
             <div className="book-grid">
-                {results.length > 0 ? (
-                    results.map(bookData => (
-                        <BookCard key={bookData.id} book={bookData} />
+                {displayList.length > 0 ? (
+                    displayList.map(item => (
+                        <BookCard key={item.id} book={item} />
                     ))
                 ) : (
                     <div style={{ gridColumn: '1/-1', textAlign: 'center', marginTop: '40px' }}>
-                        <h3>Abhi yahan kuch nahi hai!</h3>
+                        <h3>No books found in this section!</h3>
                     </div>
                 )}
             </div>

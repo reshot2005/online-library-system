@@ -5,9 +5,9 @@ import { addBook } from '../redux/bookSlice';
 
 const AddBook = () => {
     const dispatch = useDispatch();
-    const nav = useNavigate(); // short name for navigate
+    const nav = useNavigate();
 
-    // form values yahan store hongi
+    // initial values for form
     const [vals, setVals] = useState({
         title: '',
         author: '',
@@ -18,31 +18,27 @@ const AddBook = () => {
 
     const [errs, setErrs] = useState({});
 
-    // form validate karne ka function
-    const checkForm = () => {
+    // check if all fields are filled
+    const validateForm = () => {
         let e = {};
-        if (!vals.title) e.title = "Bhai title to likho!";
-        if (!vals.author) e.author = "Author missing hai";
-        if (!vals.category) e.category = "Please select category";
-        if (!vals.rating) e.rating = "Rating zaroori hai";
-        if (vals.rating < 1 || vals.rating > 5) e.rating = "1 se 5 ke beech rating rakho";
+        if (!vals.title.trim()) e.title = "Please enter book title";
+        if (!vals.author.trim()) e.author = "Author name required";
+        if (!vals.category) e.category = "Select a category";
+        if (!vals.rating) e.rating = "Rating required";
+        if (vals.rating < 1 || vals.rating > 5) e.rating = "Rating must be 1 to 5";
         
         setErrs(e);
-        // agar object empty hai matlab koi error nahi
         return Object.keys(e).length === 0;
     }
 
-    const onFormSubmit = (e) => {
+    const handleFormSubmit = (e) => {
         e.preventDefault();
         
-        console.log("Submit button dabaya!"); // manual debug log
-
-        if (checkForm()) {
-            dispatch(addBook(vals));
-            // add hone ke baad browse page pe le jao
+        // submit if valid
+        if (validateForm()) {
+            dispatch(addBook({ ...vals, rating: parseFloat(vals.rating) }));
+            // redirect to browse
             nav('/books');
-        } else {
-            console.log("Validation fail ho gayi :(");
         }
     }
 
@@ -50,13 +46,13 @@ const AddBook = () => {
         <div className="container" style={{ padding: '60px 0' }}>
             <div className="form-container">
                 <h2 style={{ marginBottom: '20px', color: '#6366f1' }}>Add New Book</h2>
-                <form onSubmit={onFormSubmit}>
+                <form onSubmit={handleFormSubmit}>
                     <div className="form-group">
-                        <label>Title</label>
+                        <label>Book Title</label>
                         <input 
                             type="text" 
                             className="form-control"
-                            placeholder="Book ka naam..."
+                            placeholder="Enter title..."
                             value={vals.title}
                             onChange={(e) => setVals({...vals, title: e.target.value})}
                         />
@@ -64,10 +60,11 @@ const AddBook = () => {
                     </div>
 
                     <div className="form-group">
-                        <label>Author</label>
+                        <label>Author Name</label>
                         <input 
                             type="text" 
                             className="form-control"
+                            placeholder="Enter author..."
                             value={vals.author}
                             onChange={(e) => setVals({...vals, author: e.target.value})}
                         />
@@ -81,7 +78,7 @@ const AddBook = () => {
                             value={vals.category}
                             onChange={(e) => setVals({...vals, category: e.target.value})}
                         >
-                            <option value="">Select...</option>
+                            <option value="">Choose category</option>
                             <option value="Fiction">Fiction</option>
                             <option value="Non-Fiction">Non-Fiction</option>
                             <option value="Sci-Fi">Sci-Fi</option>
@@ -94,6 +91,7 @@ const AddBook = () => {
                         <input 
                             type="number" 
                             className="form-control"
+                            placeholder="Rate book..."
                             value={vals.rating}
                             onChange={(e) => setVals({...vals, rating: e.target.value})}
                         />
@@ -105,13 +103,14 @@ const AddBook = () => {
                         <textarea 
                             className="form-control"
                             rows="3"
+                            placeholder="Write short description..."
                             value={vals.description}
                             onChange={(e) => setVals({...vals, description: e.target.value})}
                         />
                     </div>
 
                     <button type="submit" className="submit-btn" style={{ marginTop: '10px' }}>
-                        Add Book
+                        Submit Details
                     </button>
                 </form>
             </div>

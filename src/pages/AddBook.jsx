@@ -5,115 +5,114 @@ import { addBook } from '../redux/bookSlice';
 
 const AddBook = () => {
     const dispatch = useDispatch();
-    const navigate = useNavigate();
+    const nav = useNavigate(); // short name for navigate
 
-    // Local form state
-    const [formData, setFormData] = useState({
-        title: "",
-        author: "",
-        description: "",
-        rating: "",
-        category: ""
+    // form values yahan store hongi
+    const [vals, setVals] = useState({
+        title: '',
+        author: '',
+        category: '',
+        rating: '',
+        description: ''
     });
 
-    // Error state list validation ke liye
-    const [errors, setErrors] = useState({});
+    const [errs, setErrs] = useState({});
 
-    // Validations function
-    const validate = () => {
-        let tempErrors = {};
-        if (!formData.title.trim()) tempErrors.title = "Title to daalo!";
-        if (!formData.author.trim()) tempErrors.author = "Author ka naam chahiye!";
-        if (!formData.description.trim()) tempErrors.description = "Bhai description bhi add karo!";
-        if (!formData.category) tempErrors.category = "Category select karna bhul gaye?";
-        if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
-            tempErrors.rating = "Rating 1 se 5 ke bich honi chahiye!";
-        }
+    // form validate karne ka function
+    const checkForm = () => {
+        let e = {};
+        if (!vals.title) e.title = "Bhai title to likho!";
+        if (!vals.author) e.author = "Author missing hai";
+        if (!vals.category) e.category = "Please select category";
+        if (!vals.rating) e.rating = "Rating zaroori hai";
+        if (vals.rating < 1 || vals.rating > 5) e.rating = "1 se 5 ke beech rating rakho";
         
-        setErrors(tempErrors);
-        return Object.keys(tempErrors).length === 0;
-    };
+        setErrs(e);
+        // agar object empty hai matlab koi error nahi
+        return Object.keys(e).length === 0;
+    }
 
-    const handleSubmit = (e) => {
+    const onFormSubmit = (e) => {
         e.preventDefault();
         
-        // Agar validation pass hui toh hi add karenge
-        if (validate()) {
-            dispatch(addBook({ ...formData, rating: parseFloat(formData.rating) }));
-            // Browse page par redirect - requirement point 4
-            navigate("/books");
+        console.log("Submit button dabaya!"); // manual debug log
+
+        if (checkForm()) {
+            dispatch(addBook(vals));
+            // add hone ke baad browse page pe le jao
+            nav('/books');
+        } else {
+            console.log("Validation fail ho gayi :(");
         }
-    };
+    }
 
     return (
-        <div className="container page-section">
-            <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Add a New Masterpiece</h1>
-            
+        <div className="container" style={{ padding: '60px 0' }}>
             <div className="form-container">
-                <form onSubmit={handleSubmit}>
+                <h2 style={{ marginBottom: '20px', color: '#6366f1' }}>Add New Book</h2>
+                <form onSubmit={onFormSubmit}>
                     <div className="form-group">
-                        <label className="form-label">Book Title</label>
+                        <label>Title</label>
                         <input 
                             type="text" 
                             className="form-control"
-                            value={formData.title}
-                            onChange={(e) => setFormData({...formData, title: e.target.value})}
+                            placeholder="Book ka naam..."
+                            value={vals.title}
+                            onChange={(e) => setVals({...vals, title: e.target.value})}
                         />
-                        {errors.title && <p className="error-text">{errors.title}</p>}
+                        {errs.title && <span className="error-text">{errs.title}</span>}
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Author Name</label>
+                        <label>Author</label>
                         <input 
                             type="text" 
                             className="form-control"
-                            value={formData.author}
-                            onChange={(e) => setFormData({...formData, author: e.target.value})}
+                            value={vals.author}
+                            onChange={(e) => setVals({...vals, author: e.target.value})}
                         />
-                        {errors.author && <p className="error-text">{errors.author}</p>}
+                        {errs.author && <span className="error-text">{errs.author}</span>}
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Category</label>
+                        <label>Category</label>
                         <select 
                             className="form-control"
-                            value={formData.category}
-                            onChange={(e) => setFormData({...formData, category: e.target.value})}
+                            value={vals.category}
+                            onChange={(e) => setVals({...vals, category: e.target.value})}
                         >
-                            <option value="">Select Category</option>
+                            <option value="">Select...</option>
                             <option value="Fiction">Fiction</option>
                             <option value="Non-Fiction">Non-Fiction</option>
                             <option value="Sci-Fi">Sci-Fi</option>
-                            <option value="Biography">Biography</option>
-                            <option value="Self-Help">Self-Help</option>
                         </select>
-                        {errors.category && <p className="error-text">{errors.category}</p>}
+                        {errs.category && <span className="error-text">{errs.category}</span>}
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Rating (1-5)</label>
+                        <label>Rating (1-5)</label>
                         <input 
                             type="number" 
-                            step="0.1"
                             className="form-control"
-                            value={formData.rating}
-                            onChange={(e) => setFormData({...formData, rating: e.target.value})}
+                            value={vals.rating}
+                            onChange={(e) => setVals({...vals, rating: e.target.value})}
                         />
-                        {errors.rating && <p className="error-text">{errors.rating}</p>}
+                        {errs.rating && <span className="error-text">{errs.rating}</span>}
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Description</label>
+                        <label>Description</label>
                         <textarea 
-                            rows="4" 
                             className="form-control"
-                            value={formData.description}
-                            onChange={(e) => setFormData({...formData, description: e.target.value})}
-                        ></textarea>
-                        {errors.description && <p className="error-text">{errors.description}</p>}
+                            rows="3"
+                            value={vals.description}
+                            onChange={(e) => setVals({...vals, description: e.target.value})}
+                        />
                     </div>
 
-                    <button type="submit" className="submit-btn">Add Book Now</button>
+                    <button type="submit" className="submit-btn" style={{ marginTop: '10px' }}>
+                        Add Book
+                    </button>
                 </form>
             </div>
         </div>

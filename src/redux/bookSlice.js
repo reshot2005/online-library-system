@@ -1,23 +1,24 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { books } from '../utils/mockData';
+import { initialBooks } from '../utils/mockData';
 
-// Initial state me mock books daal diye
+// initialBooks ko state me daal diya
 const initialState = {
-  items: books,
+  booksList: initialBooks,
 };
 
 const bookSlice = createSlice({
-  name: 'books',
+  name: 'myBooks',
   initialState,
   reducers: {
-    // Naya book add karne ke liye
+    // naya book top pe add ho jayega
     addBook: (state, action) => {
-      // Naya book list ke start me hona chahiye (requirement)
-      state.items.unshift({
+      // payload data leke unshift kiya
+      state.booksList.unshift({
         ...action.payload,
-        id: Date.now(), // Unique id ke liye timestamp use kiya
-        rating: action.payload.rating || 0 // Default rating 0 agar nahi di toh
+        id: Math.floor(Math.random() * 100000), // random id generation for now
+        rating: action.payload.rating || 0
       });
+      // debug ke liye: console.log("Book added successfully!");
     },
   },
 });
